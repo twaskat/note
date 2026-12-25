@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RUNNING — crushnote browser tests</title>
+  <style>
+    body { font: 14px/1.5 ui-monospace, monospace; background: #0b0513; color: #f4ecff; margin: 20px; }
+    iframe { width: 100%; height: 680px; border: 1px solid #5b3a86; border-radius: 12px; background: #0b0513; }
+    .pass { color: #4ade80; } .fail { color: #fb7185; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1 id="summary">crushnote real-browser tests</h1>
+  <ol id="results"></ol>
+  <iframe id="appFrame" title="App under test" src="../index.html"></iframe>
+  <script>
+    (() => {
+      const frame = document.getElementById("appFrame");
+      const results = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const appUrl = new URL("../index.html", location.href).href;
+      let passed = 0, failed = 0;
+
+      function log(ok, name, detail) {
+        const li = document.createElement("li");
+        li.className = ok ? "pass" : "fail";
+        li.textContent = (ok ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "");
+        results.appendChild(li);
+        ok ? passed++ : failed++;
+      }
+
+      function check(condition, message) {
+        if (!condition) throw new Error(message || "assertion failed");
+      }
+
+      function loadApp() {
+        return new Promise((resolve) => {
+          frame.addEventListener("load", () => resolve(), { once: true });
+          frame.src = appUrl;
+        });
+      }
+
+      function type(win, element, value) {
+        element.value = value;
+        element.dispatchEvent(new win.Event("input", { bubbles: true }));
+      }
+
+      function key(win, name) {
+        frame.contentDocument.dispatchEvent(new win.KeyboardEvent("keydown", {
+          key: name, bubbles: true, cancelable: true,
+        }));
+      }
+
+      function stored(win) {
+        return JSON.parse(win.localStorage.getItem("crushnote.notes.v1") || "null");
+      }
+
+      function cardByTitle(doc, title) {
+        return [...doc.querySelectorAll(".note-card")].find((card) =>
+          card.querySelector(".card-title").textContent === title);
+      }
+
+      async function runCase(name, fn) {
+        try { await fn(); log(true, name); }
+        catch (error) { log(false, name, error.message); }
+      }
+
+      async function run() {
+        try {
+          await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+        } catch (_) {}
+        const win = frame.contentWindow;
+        win.localStorage.removeItem("crushnote.notes.v1");
+        await loadApp();
+
+        await runCase("first run seeds three notes and persists them", async () => {
+          const doc = frame.contentDocument;
+          check(doc.querySelectorAll(".note-card").length === 3, "expected 3 cards");
+          check(stored(win).length === 3, "expected 3 stored notes");
+          check(doc.querySelector(".pin-flag:not([hidden])"), "welcome note is pinned");
+        });
+
+        await runCase("create, autosave, theme, pin, save & close", async () => {
+          const doc = frame.contentDocument;
+          doc.getElementById("newNoteBtn").click();
+          check(!doc.getElementById("editorBackdrop").hidden, "editor did not open");
+          type(win, doc.getElementById("noteTitle"), "test sparkle");
+          type(win, doc.getElementById("noteBody"), "remember to shine\nsecond line");
+          doc.querySelector('input[name="noteTheme"][value="marshmallow"]').click();
+          doc.getElementById("notePinned").click();
+          await sleep(650);
+          check(stored(win).length === 4, "autosave did not create note");
+          check(doc.getElementById("saveStatus").dataset.state === "saved", "save state not saved");
+          doc.getElementById("editorSaveBtn").click();
+          check(doc.getElementById("editorBackdrop").hidden, "save did not close editor");
+          const card = cardByTitle(doc, "test sparkle");
+          check(card, "created card missing");
+          check(card.dataset.theme === "marshmallow", "theme not saved on card");
+          check(!card.querySelector(".pin-flag").hidden, "pin flag missing");
+        });
+
+        await runCase("notes survive a full page reload", async () => {
+          await loadApp();
+          const doc = frame.contentDocument;
+          check(stored(win).length === 4, "stored note count changed on reload");
+          check(cardByTitle(doc, "test sparkle"), "created note missing after reload");
+          check(doc.querySelectorAll(".note-card").length === 4, "card count wrong after reload");
+        });
+
+        await runCase("click card, edit, and close flushes changes", async () => {
+          const doc = frame.contentDocument;
+          cardByTitle(doc, "test sparkle").querySelector(".card-hit").click();
+          check(doc.getElementById("noteTitle").value === "test sparkle", "editor not populated");
+          type(win, doc.getElementById("noteTitle"), "test sparkle edited");
+          type(win, doc.getElementById("noteBody"), "edited body");
+          doc.getElementById("editorCloseBtn").click();
+          check(doc.getElementById("editorBackdrop").hidden, "close failed");
+          check(cardByTitle(doc, "test sparkle edited"), "edited title not rendered");
+          check(stored(win).some((n) => n.title === "test sparkle edited"), "edit not stored");
+        });
+
+        await runCase("search filters, shows empty state, clears", async () => {
+          const doc = frame.contentDocument;
+          const search = doc.getElementById("searchInput");
+          type(win, search, "sparkle edited");
+          check(doc.querySelectorAll(".note-card").length === 1, "search did not filter");
+          type(win, search, "no-such-note-xyz");
+          check(!doc.getElementById("emptyState").hidden, "search empty state missing");
+          check(doc.getElementById("emptyTitle").textContent === "no matches", "wrong empty copy");
+          doc.getElementById("emptyAction").click();
+          check(search.value === "", "search not cleared");
+          check(doc.querySelectorAll(".note-card").length === 4, "notes not restored after clear");
+          search.blur();
+        });
+
+        await runCase("N and / shortcuts work; Escape closes empty draft", async () => {
+          const doc = frame.contentDocument;
+          key(win, "n");
+          check(!doc.getElementById("editorBackdrop").hidden, "N did not open editor");
+          key(win, "Escape");
+          check(doc.getElementById("editorBackdrop").hidden, "Escape did not close editor");
+          check(stored(win).length === 4, "empty draft created a note");
+          key(win, "/");
+          check(doc.activeElement.id === "searchInput", "/ did not focus search");
+          doc.activeElement.blur();
+        });
+
+        await runCase("empty-save validation, whitespace ignored, then create", async () => {
+          const doc = frame.contentDocument;
+          doc.getElementById("newNoteBtn").click();
+          doc.getElementById("editorSaveBtn").click();
+          check(!doc.getElementById("editorBackdrop").hidden, "blank draft was saved");
+          check(doc.getElementById("saveStatus").dataset.state === "error", "validation state missing");
+          type(win, doc.getElementById("noteTitle"), "   ");
+          type(win, doc.getElementById("noteBody"), "   ");
+          await sleep(650);
+          check(stored(win).length === 4, "whitespace-only note was saved");
+          type(win, doc.getElementById("noteTitle"), "second note");
+          type(win, doc.getElementById("noteBody"), "validation passed");
+          await sleep(650);
+          check(stored(win).length === 5, "second note not autosaved");
+          doc.getElementById("editorSaveBtn").click();
+          check(doc.getElementById("editorBackdrop").hidden, "second editor did not close");
+        });
+
+        await runCase("quick pin action persists and renders", async () => {
+          const doc = frame.contentDocument;
+          const before = cardByTitle(doc, "second note");
+          before.querySelector('[data-action="pin"]').click();
+          const after = cardByTitle(doc, "second note");
+          check(after.querySelector('[data-action="pin"]').getAttribute("aria-pressed") === "true", "pin aria state wrong");
+          check(stored(win).find((n) => n.title === "second note").pinned === true, "pin not stored");
+        });
+
+        await runCase("delete confirmation cancel, confirm, and undo", async () => {
+          const doc = frame.contentDocument;
+          cardByTitle(doc, "second note").querySelector('[data-action="delete"]').click();
+          check(!doc.getElementById("confirmBackdrop").hidden, "confirmation did not open");
+          doc.getElementById("confirmKeepBtn").click();
+          check(stored(win).length === 5, "cancel deleted a note");
+          cardByTitle(doc, "second note").querySelector('[data-action="delete"]').click();
+          doc.getElementById("confirmDeleteBtn").click();
+          check(stored(win).length === 4, "confirm did not delete");
+          check(!cardByTitle(doc, "second note"), "deleted card still rendered");
+          check(!doc.getElementById("toastAction").hidden, "undo action missing");
+          doc.getElementById("toastAction").click();
+          check(stored(win).length === 5, "undo did not restore storage");
+          check(cardByTitle(doc, "second note"), "undo did not restore card");
+        });
+
+        await runCase("delete from editor closes both dialogs; undo works", async () => {
+          const doc = frame.contentDocument;
+          cardByTitle(doc, "second note").querySelector(".card-hit").click();
+          doc.getElementById("editorDeleteBtn").click();
+          check(!doc.getElementById("confirmBackdrop").hidden, "editor delete confirm missing");
+          doc.getElementById("confirmDeleteBtn").click();
+          check(doc.getElementById("editorBackdrop").hidden, "editor remained open after delete");
+          check(doc.getElementById("confirmBackdrop").hidden, "confirm remained open after delete");
+          check(stored(win).length === 4, "editor delete not stored");
+          doc.getElementById("toastAction").click();
+          check(stored(win).length === 5, "editor delete undo failed");
+        });
+
+        await runCase("deleting all notes persists an empty collection", async () => {
+          const doc = frame.contentDocument;
+          for (let i = 0; i < 5; i++) {
+            const card = doc.querySelector(".note-card");
+            check(card, "missing card while deleting all");
+            card.querySelector('[data-action="delete"]').click();
+            doc.getElementById("confirmDeleteBtn").click();
+          }
+          check(stored(win).length === 0, "storage not empty");
+          check(!doc.getElementById("emptyState").hidden, "global empty state missing");
+          await loadApp();
+          check(frame.contentDocument.querySelectorAll(".note-card").length === 0, "seeds returned after user emptied notes");
+          check(!frame.contentDocument.getElementById("emptyState").hidden, "empty state missing after reload");
+        });
+      }
+
+      run().catch((error) => log(false, "harness", error.stack || error.message)).then(() => {
+        const total = passed + failed;
+        const text = `${failed ? "FAIL" : "PASS"} ${passed}/${total} — crushnote browser tests`;
+        document.title = text;
+        summary.textContent = text;
+        summary.className = failed ? "fail" : "pass";
+        document.body.dataset.done = "true";
+      });
+    })();
+  </script>
+</body>
+</html>

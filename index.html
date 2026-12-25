@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0513">
+  <meta name="description" content="crushnote — a cute, local-first notebook. Little notes, big feelings, saved right in your browser.">
+  <title>crushnote.exe — little notes, big feelings</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#notes">skip to notes</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-glow bg-glow--one"></div>
+    <div class="bg-glow bg-glow--two"></div>
+    <div class="bg-grid"></div>
+    <span class="bg-glyph bg-glyph--1">✦</span>
+    <span class="bg-glyph bg-glyph--2">♥</span>
+    <span class="bg-glyph bg-glyph--3">+</span>
+    <span class="bg-glyph bg-glyph--4">✦</span>
+    <span class="bg-glyph bg-glyph--5">·</span>
+    <span class="bg-glyph bg-glyph--6">♡</span>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand" aria-label="crushnote">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" focusable="false">
+            <path d="M12 20.4S5.3 16.3 3.4 12.1C1.9 8.8 3.8 5.5 7.1 5.5c1.8 0 3.3.9 4 2.1h1.8c.7-1.2 2.2-2.1 4-2.1 3.3 0 5.2 3.3 3.7 6.6C18.7 16.3 12 20.4 12 20.4Z" fill="currentColor" stroke="#22052b" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">crushnote<span class="brand-ext">.exe</span></span>
+      </div>
+
+      <div class="topbar-status" aria-label="Local only, notes are saved in this browser">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>offline-first</span>
+        <span class="dim">/</span>
+        <span>saved in this browser</span>
+      </div>
+
+      <button class="btn btn-ghost topbar-new" type="button" data-new-note title="New note (N)">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        new note
+        <kbd>N</kbd>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-chip">local-first</span>
+            <span>little notebook for big feelings</span>
+          </p>
+          <h1 id="heroTitle">little notes,<br><span class="hero-gradient">big feelings.</span><span class="hero-cursor" aria-hidden="true"></span></h1>
+          <p class="hero-lede">Thoughts, to-dos &amp; tiny sparks — kept in your browser, never in the cloud. Tap a little card to open it and make it yours.</p>
+          <ul class="hero-badges" aria-label="App perks">
+            <li>no sign-up</li>
+            <li>no cloud</li>
+            <li>just vibes</li>
+          </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <span class="float-sticker float-sticker--star">✦</span>
+          <span class="float-sticker float-sticker--heart">♥</span>
+          <span class="float-sticker float-sticker--plus">+</span>
+          <span class="float-sticker float-sticker--ring"></span>
+
+          <div class="mascot-window">
+            <div class="mascot-titlebar">
+              <span class="window-dots"><i></i><i></i><i></i></span>
+              <span class="mascot-file">mood.exe</span>
+              <span class="mascot-live">online</span>
+            </div>
+            <div class="mascot-screen">
+              <div class="mascot-bubble">psst… click a card <span class="heart">♥</span></div>
+              <div class="mascot-figure">
+                <span class="mascot-arm mascot-arm--left"></span>
+                <span class="mascot-arm mascot-arm--right"></span>
+                <span class="mascot-eye mascot-eye--left"></span>
+                <span class="mascot-eye mascot-eye--right"></span>
+                <span class="mascot-cheek mascot-cheek--left"></span>
+                <span class="mascot-cheek mascot-cheek--right"></span>
+                <span class="mascot-mouth"></span>
+              </div>
+              <div class="mascot-terminal-line">
+                <span class="prompt-mark">❯</span>
+                <span>feeling inspired</span>
+                <span class="blink">_</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes-section" id="notes" aria-labelledby="notesHeading">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <h2 class="section-title" id="notesHeading">
+              <span class="prompt-mark" aria-hidden="true">❯</span>
+              <span>~/notes</span>
+              <span class="count" id="noteCount" aria-live="polite">(0)</span>
+            </h2>
+            <p class="section-sub">tap a card to open it · pinned cuties float to the top</p>
+          </div>
+
+          <div class="tools">
+            <div class="search-box" role="search">
+              <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
+                <circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="m15.6 15.6 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="search your notes…" aria-label="Search notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+              <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+              <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" title="Clear search" hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
+            <button class="btn btn-primary" id="newNoteBtn" type="button" data-new-note title="New note (N)">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+              new note
+              <kbd>N</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-grid" id="notesGrid" aria-label="Your notes"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-face" id="emptyFace" data-mode="empty" aria-hidden="true">
+            <span class="empty-eye"></span>
+            <span class="empty-eye"></span>
+            <span class="empty-mouth"></span>
+          </div>
+          <span class="empty-kicker" id="emptyKicker">[ tumbleweed ]</span>
+          <h3 id="emptyTitle">no notes here yet</h3>
+          <p id="emptyText">plant your first little thought and watch it glow.</p>
+          <button class="btn btn-primary" id="emptyAction" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <span id="emptyActionLabel">new note</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>made with <span class="footer-heart" aria-hidden="true">♥</span> + localStorage</span>
+      <span class="footer-mid">nothing leaves this browser</span>
+      <span class="footer-keys"><kbd>N</kbd> new <span class="dim">·</span> <kbd>/</kbd> search <span class="dim">·</span> <kbd>esc</kbd> close</span>
+    </footer>
+  </div>
+
+  <!-- note card template -->
+  <template id="noteCardTemplate">
+    <article class="note-card">
+      <button type="button" class="card-hit" data-action="open"></button>
+
+      <div class="card-actions">
+        <button type="button" class="icon-btn pin-btn" data-action="pin" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <path d="M9 3.5h6l-1 5.8 3.4 3v2.2H13v6.7L12 23l-1-1.8v-6.7H6.6v-2.2l3.4-3L9 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn icon-btn--delete" data-action="delete">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M9 7V4.2h6V7M6.7 7l.9 13h8.8l.9-13M10 11v5.2M14 11v5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="card-content">
+        <header class="card-top">
+          <div class="card-meta">
+            <span class="card-file"></span>
+            <span class="pin-flag" hidden>
+              <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" focusable="false"><path d="m12 2.6 2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.8 3.2 1.3-6.5L2.7 9.4l6.5-.8 2.8-6Z" fill="currentColor"/></svg>
+              pinned
+            </span>
+          </div>
+        </header>
+
+        <div class="card-copy">
+          <h3 class="card-title"></h3>
+          <p class="card-excerpt"></p>
+        </div>
+
+        <footer class="card-bottom">
+          <div class="mini-mascot" aria-hidden="true">
+            <span class="mini-eye"></span>
+            <span class="mini-eye"></span>
+            <span class="mini-mouth"></span>
+          </div>
+          <div class="card-foot-meta">
+            <time class="card-time"></time>
+            <span class="card-open" aria-hidden="true">open <span class="card-arrow">↗</span></span>
+          </div>
+        </footer>
+      </div>
+    </article>
+  </template>
+
+  <!-- editor modal -->
+  <div class="overlay" id="editorBackdrop" hidden>
+    <section class="editor-window" id="editorWindow" role="dialog" aria-modal="true" aria-labelledby="editorTitle" aria-describedby="editorHelp" tabindex="-1">
+      <header class="editor-bar">
+        <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="editor-bar-title" id="editorTitle">editor.exe — new_note</span>
+        <button class="bar-close" id="editorCloseBtn" type="button" aria-label="Close editor" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <form class="editor-form" id="noteForm" novalidate>
+        <div class="editor-body">
+          <div class="editor-file-row">
+            <span class="editor-badge">
+              <span class="editor-badge-dot" aria-hidden="true"></span>
+              <span id="editorMode">new note</span>
+            </span>
+            <span class="editor-char" id="charCount">0 / 4000</span>
+          </div>
+
+          <label class="field field--title">
+            <span class="sr-only">Note title</span>
+            <input id="noteTitle" name="title" type="text" maxlength="80" placeholder="name this little thought…" autocomplete="off" enterkeyhint="done">
+          </label>
+
+          <label class="field field--body">
+            <span class="sr-only">Note body</span>
+            <textarea id="noteBody" name="body" rows="8" maxlength="4000" placeholder="spill the beans…" spellcheck="true"></textarea>
+          </label>
+
+          <div class="editor-options">
+            <fieldset class="swatch-group">
+              <legend>color vibe</legend>
+              <div class="swatches">
+                <label class="swatch">
+                  <input class="sr-only" type="radio" name="noteTheme" value="bubblegum">
+                  <span class="swatch-chip swatch-chip--bubblegum" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" focusable="false"><path d="m5.5 12.5 4.3 4.2 8.7-9.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="swatch-name">bubblegum</span>
+                </label>
+                <label class="swatch">
+                  <input class="sr-only" type="radio" name="noteTheme" value="ultraviolet">
+                  <span class="swatch-chip swatch-chip--ultraviolet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" focusable="false"><path d="m5.5 12.5 4.3 4.2 8.7-9.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="swatch-name">ultraviolet</span>
+                </label>
+                <label class="swatch">
+                  <input class="sr-only" type="radio" name="noteTheme" value="grape" checked>
+                  <span class="swatch-chip swatch-chip--grape" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" focusable="false"><path d="m5.5 12.5 4.3 4.2 8.7-9.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="swatch-name">grape noir</span>
+                </label>
+                <label class="swatch">
+                  <input class="sr-only" type="radio" name="noteTheme" value="marshmallow">
+                  <span class="swatch-chip swatch-chip--marshmallow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" focusable="false"><path d="m5.5 12.5 4.3 4.2 8.7-9.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="swatch-name">marshmallow</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="pin-toggle">
+              <input class="sr-only" type="checkbox" id="notePinned">
+              <span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span>
+              <span class="pin-toggle-label">pin to top</span>
+            </label>
+          </div>
+
+          <div class="editor-status-row">
+            <p class="save-state" id="saveStatus" data-state="draft" role="status" aria-live="polite">
+              <span class="save-dot" aria-hidden="true"></span>
+              <span id="saveStatusText">draft · not saved yet</span>
+            </p>
+            <p class="editor-hint" id="editorHelp">autosaves locally <span class="dim">·</span> <kbd id="editorShortcut">⌘↵</kbd> to save &amp; close</p>
+          </div>
+        </div>
+
+        <footer class="editor-footer">
+          <button type="button" class="btn btn-danger-ghost" id="editorDeleteBtn" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4.2h6V7M6.7 7l.9 13h8.8l.9-13M10 11v5.2M14 11v5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            delete note
+          </button>
+          <button type="submit" class="btn btn-primary" id="editorSaveBtn">
+            <span id="editorSaveLabel">save note</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <!-- delete confirmation -->
+  <div class="overlay overlay--confirm" id="confirmBackdrop" hidden>
+    <section class="confirm-box" id="confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <div class="confirm-face" aria-hidden="true">
+        <span class="confirm-eye"></span>
+        <span class="confirm-eye"></span>
+        <span class="confirm-mouth"></span>
+      </div>
+      <span class="confirm-kicker">[ hold on ]</span>
+      <h2 id="confirmTitle">let this note go?</h2>
+      <p id="confirmText"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirmKeepBtn">keep it</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">delete note</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" aria-hidden="true">✦</span>
+    <span class="toast-msg" id="toastMsg"></span>
+    <button type="button" class="toast-action" id="toastAction" hidden></button>
+    <button type="button" class="toast-close" id="toastClose" aria-label="Dismiss notification" title="Dismiss">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <noscript>
+    <div class="noscript">crushnote needs JavaScript to wake up and save your notes in this browser. please enable it and refresh.</div>
+  </noscript>
+</body>
+</html>
